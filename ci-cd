@@ -1,0 +1,131 @@
+# Continuous Delivery — Chapter-by-Chapter Notes
+
+> Study notes from the YouTube playlist walkthrough of *Continuous Delivery: Reliable Software Releases Through Build, Test, and Deployment Automation* by **Jez Humble** and **David Farley** (Addison-Wesley, 2010 — Jolt Excellence Award winner).
+
+The book is organized into three parts: **Foundations** (Ch. 1–4), the **Deployment Pipeline** (Ch. 5–10), and the **Delivery Ecosystem** (Ch. 11–15). Each video in the playlist maps to one chapter.
+
+---
+
+## Part I — Foundations
+
+### Chapter 1 — The Problem of Delivering Software
+Opens with the core pain: traditional release processes are manual, infrequent, and painful, which makes them risky. The authors lay out the eight principles that thread through the rest of the book:
+
+- Create a repeatable, reliable process for releasing software
+- Automate almost everything
+- Keep everything in version control
+- **If it hurts, do it more frequently — and bring the pain forward**
+- Build quality in
+- Done means released
+- Everybody is responsible for the delivery process
+- Continuous improvement
+
+**Key idea:** every check-in is a potential release candidate.
+
+### Chapter 2 — Configuration Management
+Everything needed to build, deploy, test, and release the app must be version-controlled — source, build scripts, tests, database schemas, deployment scripts, documentation, and infrastructure definitions. The chapter draws a sharp line between *application configuration* (how the app behaves) and *environment configuration* (where it runs), and argues both must be externalized and versioned.
+
+**Key idea:** if it isn't in version control, it doesn't exist.
+
+### Chapter 3 — Continuous Integration
+CI is a prerequisite for CD, not a synonym for it. Rules: check in to mainline at least daily, keep the build fast (under 10 minutes ideally), never go home on a broken build, and treat build failures as a full-team stop-the-line event. Introduces trunk-based development and the discipline that makes it work.
+
+**Key idea:** CI is a practice, not a tool — the server is optional, the discipline is not.
+
+### Chapter 4 — Implementing a Testing Strategy
+Frames tests along two axes: **business-facing vs. technology-facing**, and **supporting programming vs. critiquing the product**. This produces the four quadrants: unit tests, acceptance tests, exploratory/manual testing, and non-functional testing (performance, security). Automation strategy depends on legacy context, team size, and risk profile.
+
+**Key idea:** testing is a cross-functional, whole-team activity — not a phase at the end.
+
+---
+
+## Part II — The Deployment Pipeline
+
+### Chapter 5 — Anatomy of the Deployment Pipeline
+The conceptual heart of the book. A deployment pipeline is an automated implementation of your application's build–deploy–test–release process. Every change enters the pipeline once, flows through progressively more rigorous stages, and the **same binary** is promoted from environment to environment.
+
+**Key idea:** build binaries once; deploy them many times.
+
+### Chapter 6 — Build and Deployment Scripting
+Walks through scripting tools (Make, Ant, Maven, Rake, MSBuild, etc.) and the principles behind good build scripts: idempotency, self-containment, deploy to a production-like environment from day one, and use the same script for every environment. Recommends an overarching scripting layer that orchestrates deployment across machines.
+
+**Key idea:** your deployment script is production code — treat it that way.
+
+### Chapter 7 — The Commit Stage
+The first pipeline gate after check-in. Compiles code, runs unit tests, runs basic static analysis, and produces deployable binaries plus metadata. Must finish in minutes. If it fails, the team's top priority is fixing it.
+
+**Key idea:** fast, focused feedback on every commit is the foundation of a trustworthy pipeline.
+
+### Chapter 8 — Automated Acceptance Testing
+Business-facing tests written in the language of the domain, executed against a production-like environment. Covers the "given-when-then" structure, the test pyramid, keeping the UI thin for testability, and the ongoing cost of maintaining acceptance tests (which is real — so be deliberate about coverage).
+
+**Key idea:** acceptance tests prove the system does what the business asked for, not just what the developer thought.
+
+### Chapter 9 — Testing Nonfunctional Requirements
+Capacity, performance, security, availability. These are often discovered too late. The chapter argues for defining NFRs early, measuring them continuously through automated capacity tests in the pipeline, and treating regressions as first-class failures.
+
+**Key idea:** "-ilities" like scalability and reliability are built in, not bolted on.
+
+### Chapter 10 — Deploying and Releasing Applications
+The mechanics and strategy of production releases: blue-green deployment, canary releases, rolling upgrades, and feature toggles (so deploy and release can be decoupled). Introduces the concept of an automated, one-click, push-button deployment to any environment — including production.
+
+**Key idea:** releasing should be a business decision, not a technical event.
+
+---
+
+## Part III — The Delivery Ecosystem
+
+### Chapter 11 — Managing Infrastructure and Environments
+Infrastructure as code: Puppet, Chef, virtualization, and cloud. Environments are provisioned, configured, and torn down by scripts — never hand-crafted. Monitoring is part of the contract. The chapter also covers DNS, middleware, and server hardening, all under version control.
+
+**Key idea:** a server you can't rebuild from scratch is a liability.
+
+### Chapter 12 — Managing Data
+Probably the most underrated chapter. Covers database migrations (Liquibase-style incremental scripts), managing test data, the difference between schema and reference data, decoupling application releases from database releases, and zero-downtime migrations via the expand/contract pattern.
+
+**Key idea:** your database schema is source code — version it, migrate it, test the migrations.
+
+### Chapter 13 — Managing Components and Dependencies
+When the codebase outgrows a single pipeline, how do you split it? Covers componentization, binary dependencies vs. source dependencies, artifact repositories, Maven-style version pinning, and the pitfalls of diamond dependencies. Also discusses branch-by-abstraction for large-scale refactors without long-lived branches.
+
+**Key idea:** components let you scale the pipeline, but integration is where the risk hides.
+
+### Chapter 14 — Advanced Version Control
+A nuanced take on branching. The authors' strong default is **trunk-based development** — all work on mainline, with branches only for releases and spikes. Discusses DVCS (Git/Mercurial) in corporate contexts, stream-based VCS, and the real cost of feature branches: deferred integration pain. Branch-by-abstraction and feature toggles are the recommended alternatives to long-lived branches.
+
+**Key idea:** if you can't integrate every day, the problem isn't the tool — it's the workflow.
+
+### Chapter 15 — Managing Continuous Delivery
+The closing chapter shifts from technology to organization. Introduces a **Maturity Model** across six dimensions (build management, environments, release management, testing, data management, configuration management) with five levels from *Regressive* (−1) to *Optimizing* (3). Covers risk management, compliance, audit, and the cultural change required — especially getting operations, QA, and development aligned behind the pipeline.
+
+**Key idea:** CD is a capability, not a project — it is owned and improved by the whole organization.
+
+---
+
+## Conclusion — The Question the Playlist Leaves You With
+
+The final chapter's Maturity Model isn't a grade — it's a mirror. It forces a single reflective question that the entire book has been building toward:
+
+> **Where does your team actually sit on the Continuous Delivery maturity model right now — and what is the one painful, manual, infrequent step you could automate or shorten this week?**
+
+This is the practical embodiment of the book's first and most important principle: **"If it hurts, do it more frequently, and bring the pain forward."** The pipeline, the tests, the infrastructure-as-code, the trunk-based workflow — all of it exists to shorten the feedback loop between an idea and working software in a user's hands.
+
+If you can't answer that question concretely, the pipeline won't save you. If you can, you've already started.
+
+---
+
+## Core Takeaways
+
+- **Automate everything that can be automated** — builds, tests, deployments, provisioning, migrations.
+- **Build once, deploy many** — the same binary moves through every environment.
+- **Decouple deploy from release** — use feature toggles and dark launches so releasing is a business choice.
+- **Trunk-based development** beats long-lived branches for most teams most of the time.
+- **Version-control everything** — code, config, schema, infra, scripts, docs.
+- **Make feedback fast** — a 60-minute commit stage is a broken commit stage.
+- **Done means released** — not merged, not deployed to staging, *released*.
+- **The pipeline is a team artifact** — Dev, QA, and Ops own it together.
+
+---
+
+*Book:* Jez Humble & David Farley, *Continuous Delivery* (Addison-Wesley, 2010).
+*Playlist:* [Continuous Delivery — 15-chapter walkthrough](https://youtube.com/playlist?list=PLEDRZEbu43ttYFZzJCRYr-e5ZX70rIxuG)
